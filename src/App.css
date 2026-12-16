@@ -1,0 +1,658 @@
+
+/* =================================
+   GLOBAL DESIGN
+================================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #eef2ff;
+  color: #1e293b;
+  padding: 30px 20px;
+}
+
+/* =================================
+   MAIN CONTAINER
+================================= */
+
+.container {
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 35px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(30, 41, 59, 0.08);
+  border: 1px solid #e2e8f0;
+  transition: 0.3s;
+}
+
+/* =================================
+   HEADER
+================================= */
+
+.header-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.header-section h1 {
+  font-size: 30px;
+  font-weight: 800;
+  color: #1e1b4b;
+}
+
+.theme-toggle {
+  background: #312e81;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* =================================
+   PRIORITY SUMMARY
+================================= */
+
+.priority-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.priority-card {
+  padding: 22px;
+  border-radius: 15px;
+  text-align: center;
+  transition: 0.3s;
+  border: 1px solid transparent;
+}
+
+.priority-card:hover {
+  transform: translateY(-4px);
+}
+
+.priority-card h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.priority-card p {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.high-card {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.medium-card {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.low-card {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+/* =================================
+   ANALYTICS DASHBOARD
+================================= */
+
+.analytics-title {
+  font-size: 23px;
+  color: #1e1b4b;
+  margin: 30px 0 20px;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.analytics-card {
+  padding: 25px 15px;
+  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+  border: 1px solid #c7d2fe;
+  border-radius: 15px;
+  text-align: center;
+  transition: 0.3s;
+}
+
+.analytics-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.12);
+}
+
+.analytics-card h3 {
+  font-size: 14px;
+  color: #475569;
+  margin-bottom: 12px;
+}
+
+.analytics-card p {
+  font-size: 32px;
+  font-weight: 800;
+  color: #4f46e5;
+}
+
+/* =================================
+   PROGRESS SECTION
+================================= */
+
+.progress-section {
+  padding: 25px;
+  background: linear-gradient(135deg, #ccfbf1, #f0fdfa);
+  border-radius: 15px;
+  margin: 25px 0;
+}
+
+.progress-section h3 {
+  color: #0f766e;
+  font-size: 16px;
+  margin-bottom: 15px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 14px;
+  background: #99f6e4;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #14b8a6, #0f766e);
+  border-radius: 20px;
+  transition: width 0.5s ease;
+}
+
+.progress-section p {
+  text-align: right;
+  margin-top: 12px;
+  color: #0f766e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* =================================
+   DEADLINE SUMMARY
+================================= */
+
+.deadline-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  background: #f8fafc;
+  padding: 17px;
+  border-radius: 12px;
+  margin: 25px 0;
+  font-size: 14px;
+  color: #475569;
+}
+
+/* =================================
+   TASK INPUT
+================================= */
+
+.input-box {
+  display: flex;
+  gap: 12px;
+  margin: 25px 0 18px;
+}
+
+.input-box input {
+  flex: 1;
+  min-width: 0;
+}
+
+input, select {
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 14px;
+  background: #ffffff;
+  color: #1e293b;
+  outline: none;
+  transition: 0.2s;
+}
+
+input:focus, select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+/* =================================
+   FORM BUTTONS
+================================= */
+
+button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 9px;
+  background: #4f46e5;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover:not(:disabled) {
+  background: #3730a3;
+  transform: translateY(-2px);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =================================
+   PRIORITY / CATEGORY / DATE
+================================= */
+
+.priority-box,
+.category-box,
+.date-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.priority-box label,
+.category-box label,
+.date-box label {
+  width: 85px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.priority-box select,
+.category-box select,
+.date-box input {
+  min-width: 150px;
+  cursor: pointer;
+}
+
+/* =================================
+   SEARCH
+================================= */
+
+.search-input {
+  width: 100%;
+  margin: 20px 0;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+/* =================================
+   FILTER BUTTONS
+================================= */
+
+.filter-buttons {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+  flex-wrap: wrap;
+}
+
+.filter-buttons button {
+  background: #e2e8f0;
+  color: #334155;
+  padding: 11px 22px;
+}
+
+.filter-buttons button.active-filter {
+  background: #4f46e5;
+  color: white;
+}
+
+/* =================================
+   CLEAR ALL BUTTON
+================================= */
+
+.clear-btn {
+  background: #ef4444;
+  margin: 5px 0 20px;
+}
+
+.clear-btn:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+/* =================================
+   TASK LIST
+================================= */
+
+.container ul {
+  list-style: none;
+  margin-top: 10px;
+}
+
+.container li {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  padding: 18px;
+  margin: 13px 0;
+  transition: 0.3s;
+}
+
+.container li:hover {
+  border-color: #a5b4fc;
+  box-shadow: 0 5px 18px rgba(79, 70, 229, 0.08);
+}
+
+/* CHECKBOX */
+
+.container li input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #4f46e5;
+  cursor: pointer;
+}
+
+/* TASK DETAILS */
+
+.task-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-details span {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.task-details span.completed {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+.task-details small {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 7px;
+}
+
+/* =================================
+   PRIORITY TAGS
+================================= */
+
+.priority-tag {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 10px !important;
+  margin-left: 10px;
+}
+
+.priority-tag.high {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.priority-tag.medium {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.priority-tag.low {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* =================================
+   DEADLINE STATUS
+================================= */
+
+.deadline-status {
+  font-weight: 700;
+}
+
+.deadline-status.overdue {
+  color: #dc2626;
+}
+
+.deadline-status.due-today {
+  color: #d97706;
+}
+
+.deadline-status.upcoming {
+  color: #059669;
+}
+
+/* =================================
+   EDIT / DELETE BUTTONS
+================================= */
+
+.edit-btn {
+  background: #6366f1;
+}
+
+.delete-btn {
+  background: #ef4444;
+}
+
+.delete-btn:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+/* =================================
+   EMPTY MESSAGE
+================================= */
+
+.empty {
+  text-align: center;
+  padding: 35px;
+  color: #94a3b8;
+  font-size: 16px;
+}
+
+/* =================================
+   LOADING
+================================= */
+
+.container > p {
+  color: #64748b;
+  padding: 15px 0;
+}
+
+/* =================================
+   DARK MODE
+================================= */
+
+.dark-mode {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+.dark-mode .header-section h1,
+.dark-mode .analytics-title {
+  color: #f8fafc;
+}
+
+.dark-mode .theme-toggle {
+  background: #fbbf24;
+  color: #111827;
+}
+
+.dark-mode .analytics-card {
+  background: #273449;
+  border-color: #475569;
+}
+
+.dark-mode .analytics-card h3 {
+  color: #cbd5e1;
+}
+
+.dark-mode .analytics-card p {
+  color: #a5b4fc;
+}
+
+.dark-mode .progress-section {
+  background: #134e4a;
+}
+
+.dark-mode .progress-section h3,
+.dark-mode .progress-section p {
+  color: #99f6e4;
+}
+
+.dark-mode .progress-bar {
+  background: #334155;
+}
+
+.dark-mode .deadline-summary,
+.dark-mode .container li {
+  background: #273449;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+.dark-mode .task-details span {
+  color: #f8fafc;
+}
+
+.dark-mode .task-details span.completed {
+  color: #94a3b8;
+}
+
+.dark-mode .task-details small {
+  color: #cbd5e1;
+}
+
+.dark-mode input,
+.dark-mode select {
+  background: #273449;
+  color: white;
+  border-color: #475569;
+}
+
+.dark-mode .priority-box label,
+.dark-mode .category-box label,
+.dark-mode .date-box label {
+  color: #cbd5e1;
+}
+
+.dark-mode .filter-buttons button {
+  background: #334155;
+  color: white;
+}
+
+.dark-mode .filter-buttons button.active-filter {
+  background: #6366f1;
+}
+
+.dark-mode .priority-card {
+  background: #273449;
+  border-color: #475569;
+}
+
+.dark-mode .high-card {
+  color: #fca5a5;
+}
+
+.dark-mode .medium-card {
+  color: #fcd34d;
+}
+
+.dark-mode .low-card {
+  color: #86efac;
+}
+
+.dark-mode .empty {
+  color: #94a3b8;
+}
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 768px) {
+
+  body {
+    padding: 12px;
+  }
+
+  .container {
+    padding: 20px;
+  }
+
+  .analytics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .priority-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .header-section h1 {
+    font-size: 23px;
+  }
+
+  .deadline-summary {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .container {
+    padding: 15px;
+  }
+
+  .analytics-card {
+    padding: 18px 8px;
+  }
+
+  .analytics-card p {
+    font-size: 25px;
+  }
+
+  .input-box {
+    flex-direction: column;
+  }
+
+  .container li {
+    flex-wrap: wrap;
+  }
+
+  .task-details {
+    flex-basis: 75%;
+  }
+
+  .priority-tag {
+    margin-left: 5px;
+  }
+}
