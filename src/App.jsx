@@ -367,6 +367,8 @@ function App() {
         <div className="analytics-card">
           <h3>Total Tasks</h3>
           <p>{totalTasks}</p>
+
+          
         </div>
 
         <div className="analytics-card">
