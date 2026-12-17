@@ -1,7 +1,8 @@
 
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
+const connectDB = require("./db");
+const Student = require("./models/Student");
 
 const app = express();
 
@@ -9,14 +10,46 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Test API
+// MongoDB Connection
+connectDB();
+
+// Home API
 app.get("/", (req, res) => {
-  res.send("To-Do List Backend is Running!");
+    res.send("Hello! Backend Connected Successfully");
 });
 
-// Server Port
-const PORT = 5000;
+// POST API - Save Student Data
+app.post("/api/register", async (req, res) => {
+    try {
+        const student = await Student.create(req.body);
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+        res.status(201).json({
+            message: "Student Registered Successfully!",
+            student: student
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Error Saving Student",
+            error: error.message
+        });
+    }
+});
+
+// GET API - Fetch Student Data
+app.get("/api/register", async (req, res) => {
+    try {
+        const students = await Student.find();
+
+        res.status(200).json(students);
+    } catch (error) {
+        res.status(500).json({
+            message: "Error Fetching Students",
+            error: error.message
+        });
+    }
+});
+
+// Server Start
+app.listen(5000, () => {
+    console.log("Server running on port 5000");
 });
