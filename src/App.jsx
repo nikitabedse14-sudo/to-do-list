@@ -27,8 +27,7 @@ function App() {
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem("darkMode") === "true"
   );
-
-  const API_URL = "http://localhost:5000/api/tasks";
+const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
 
   useEffect(() => {
     localStorage.setItem("darkMode", String(darkMode));
