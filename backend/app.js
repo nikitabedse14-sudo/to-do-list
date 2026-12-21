@@ -263,7 +263,7 @@ app.listen(PORT, () => {
 // Existing imports & middleware (express.json(), cors(), mongoose.connect(), auth routes) warach theva
 
 // 1. Task Schema / Model (jar already task.js madhe asel tar he 3 lines skip karun import vapra)
-const taskSchema = new mongoose.Schema(
+const schema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },
     completed: { type: Boolean, default: false },
@@ -274,7 +274,6 @@ const taskSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-const Task = mongoose.models.Task || mongoose.model("Task", taskSchema);
 
 // 2. GET tasks for a user
 app.get("/api/tasks", async (req, res) => {
@@ -283,7 +282,7 @@ app.get("/api/tasks", async (req, res) => {
     if (!userId) {
       return res.status(400).json({ message: "userId is required" });
     }
-    const tasks = await Task.find({ userId }).sort({ createdAt: -1 });
+    
     return res.status(200).json(tasks);
   } catch (err) {
     return res.status(500).json({ message: err.message });
