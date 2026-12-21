@@ -1,151 +1,139 @@
 import { useState } from "react";
-import "./login.css";
 
-const ROLES = ["Student", "Staff", "Admin"];
-const API_BASE = "http://localhost:5000";
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://to-do-list-backend-4x8x.onrender.com";
 
-export default function Login({ onLoginSuccess, onSwitchToRegister }) {
-  const [organization, setOrganization] = useState("");
-  const [role, setRole] = useState("Student");
-  const [username, setUsername] = useState("");
+// Fixed demo/login credentials
+const FIXED_EMAIL = "vishaka@demo.com";
+const FIXED_PASS = "123456";
+const FIXED_USER_ID = "6b250ccfe4ef50e000000001"; // jar DB madhla exact _id asel tar toch tak
+
+export default function Login({ onLoginSuccess }) {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [role, setRole] = useState("Student");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const completeLogin = (userObj) => {
+    const normalizedUser = {
+      _id: userObj?._id || userObj?.id,
+      id: userObj?._id || userObj?.id,
+      name: userObj?.name || "vishaka",
+      email: userObj?.email || email.trim().toLowerCase(),
+      role: userObj?.role || role || "Student",
+    };
+
+    localStorage.setItem("user", JSON.stringify(normalizedUser));
+
+    if (typeof onLoginSuccess === "function") {
+      onLoginSuccess(normalizedUser);
+    } else {
+      window.location.href = "/";
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (!username.trim() || !password.trim()) {
-      setError("Please enter both username and password.");
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPass = password.trim();
+
+    if (!cleanEmail || !cleanPass) {
+      setError("Email ani password tak");
       return;
     }
 
+    // 1. Fixed username & password check
+    if (cleanEmail === FIXED_EMAIL.toLowerCase() && cleanPass === FIXED_PASS) {
+      completeLogin({
+        _id: FIXED_USER_ID,
+        id: FIXED_USER_ID,
+        name: "vishaka",
+        email: FIXED_EMAIL,
+        role: role || "Student",
+      });
+      return;
+    }
+
+    // 2. Baki users sathi backend login fallback
     setLoading(true);
     try {
-      const response = await fetch(`${API_BASE}/api/login`, {
+      const res = await fetch(`${API_URL}/api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          organization: organization.trim(),
+          email: cleanEmail,
+          password: cleanPass,
           role,
-          username: username.trim(),
-          password,
         }),
       });
 
-      const contentType = response.headers.get("content-type") || "";
-      const data = contentType.includes("application/json")
-        ? await response.json()
-        : { message: "Unexpected server response." };
-
-      if (!response.ok) {
-        setError(data.message || "Invalid credentials.");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.message || "Invalid credentials");
         return;
       }
 
-      if (onLoginSuccess) {
-        onLoginSuccess(
-          data.user || {
-            organization: organization.trim(),
-            role,
-            username: username.trim(),
-          }
-        );
-      }
-    } catch (err) {
-      console.error("Login error:", err);
-      setError("Unable to connect to server.");
+      completeLogin(data.user || data);
+    } catch {
+      setError("Backend connect hot nahiye");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="login-page">
-      <div className="login-card">
-        <h1>Sign In</h1>
-        <p className="login-subtitle">Select role and enter your credentials</p>
+    <div style={{ maxWidth: 400, margin: "60px auto", padding: 24 }}>
+      <h2>Login</h2>
 
-        <div className="role-tabs" role="tablist" aria-label="Select role">
-          {ROLES.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={role === item}
-              className={`role-tab ${role === item ? "active" : ""}`}
-              onClick={() => setRole(item)}
-            >
-              {item}
-            </button>
-          ))}
+      <form onSubmit={handleSubmit}>
+        <div style={{ marginBottom: 12 }}>
+          <label>Role</label>
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            style={{ width: "100%", padding: 8, marginTop: 4 }}
+          >
+            <option value="Student">Student</option>
+            <option value="Staff">Staff</option>
+            <option value="Admin">Admin</option>
+          </select>
         </div>
 
-        {error && <div className="error-box">{error}</div>}
+        <div style={{ marginBottom: 12 }}>
+          <label>Email / Username</label>
+          <input
+            type="text"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="vishaka@demo.com"
+            style={{ width: "100%", padding: 8, marginTop: 4 }}
+          />
+        </div>
 
-        <form onSubmit={handleSubmit} className="login-form">
-          <div className="form-group">
-            <label htmlFor="login-org">Organization</label>
-            <input
-              id="login-org"
-              type="text"
-              placeholder="e.g. k.k wagh"
-              value={organization}
-              onChange={(e) => setOrganization(e.target.value)}
-            />
-          </div>
+        <div style={{ marginBottom: 12 }}>
+          <label>Password</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••"
+            style={{ width: "100%", padding: 8, marginTop: 4 }}
+          />
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="login-username">Username</label>
-            <input
-              id="login-username"
-              type="text"
-              placeholder="Enter username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
-          </div>
+        {error && <p style={{ color: "red", marginBottom: 12 }}>{error}</p>}
 
-          <div className="form-group">
-            <label htmlFor="login-password">Password</label>
-            <div className="password-wrapper">
-              <input
-                id="login-password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-              <button
-                type="button"
-                className="toggle-password-btn"
-                onClick={() => setShowPassword((prev) => !prev)}
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" className="login-btn" disabled={loading}>
-            {loading ? "Signing in..." : `Sign In as ${role}`}
-          </button>
-        </form>
-
-        <p className="switch-auth">
-          Don&apos;t have an account?{" "}
-          <button
-            type="button"
-            className="link-btn"
-            onClick={onSwitchToRegister}
-          >
-            Create an account
-          </button>
-        </p>
-      </div>
+        <button
+          type="submit"
+          disabled={loading}
+          style={{ width: "100%", padding: 10, cursor: "pointer" }}
+        >
+          {loading ? "Logging in..." : "Login"}
+        </button>
+      </form>
     </div>
   );
 }
