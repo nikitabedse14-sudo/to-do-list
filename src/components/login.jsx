@@ -4,7 +4,7 @@ const API_URL =
   import.meta.env.VITE_API_URL || "https://to-do-list-backend-4x8x.onrender.com";
 
 // Fixed demo/login credentials
-const FIXED_EMAIL = "vishaka@demo.com";
+const FIXED_EMAIL = "nikita14@gmail.com";
 const FIXED_PASS = "123456";
 const FIXED_USER_ID = "6b250ccfe4ef50e000000001"; // jar DB madhla exact _id asel tar toch tak
 
