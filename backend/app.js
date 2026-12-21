@@ -260,3 +260,96 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+// Existing imports & middleware (express.json(), cors(), mongoose.connect(), auth routes) warach theva
+
+// 1. Task Schema / Model (jar already task.js madhe asel tar he 3 lines skip karun import vapra)
+const taskSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    completed: { type: Boolean, default: false },
+    priority: { type: String, default: "Medium" },
+    category: { type: String, default: "Study" },
+    dueDate: { type: String, default: "" },
+    userId: { type: String, required: true, index: true },
+  },
+  { timestamps: true }
+);
+const Task = mongoose.models.Task || mongoose.model("Task", taskSchema);
+
+// 2. GET tasks for a user
+app.get("/api/tasks", async (req, res) => {
+  try {
+    const userId = req.query.userId || req.headers["x-user-id"];
+    if (!userId) {
+      return res.status(400).json({ message: "userId is required" });
+    }
+    const tasks = await Task.find({ userId }).sort({ createdAt: -1 });
+    return res.status(200).json(tasks);
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
+  }
+});
+
+// 3. CREATE task
+app.post("/api/tasks", async (req, res) => {
+  try {
+    const { title, priority, category, dueDate, completed } = req.body;
+    const userId = req.body.userId || req.query.userId || req.headers["x-user-id"];
+    if (!userId) {
+      return res.status(400).json({ message: "userId is required" });
+    }
+    if (!title || !title.trim()) {
+      return res.status(400).json({ message: "title is required" });
+    }
+
+    const task = await Task.create({
+      title: title.trim(),
+      completed: Boolean(completed),
+      priority: priority || "Medium",
+      category: category || "Study",
+      dueDate: dueDate || "",
+      userId: String(userId),
+    });
+
+    return res.status(201).json(task);
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
+  }
+});
+
+// 4. UPDATE task
+app.patch("/api/tasks/:id", async (req, res) => {
+  try {
+    const userId = req.body.userId || req.query.userId || req.headers["x-user-id"];
+    if (!userId) {
+      return res.status(400).json({ message: "userId is required" });
+    }
+    const updated = await Task.findOneAndUpdate(
+      { _id: req.params.id, userId: String(userId) },
+      { $set: req.body },
+      { new: true }
+    );
+    if (!updated) return res.status(404).json({ message: "Task not found" });
+    return res.status(200).json(updated);
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
+  }
+});
+
+// 5. DELETE task
+app.delete("/api/tasks/:id", async (req, res) => {
+  try {
+    const userId = req.query.userId || req.body?.userId || req.headers["x-user-id"];
+    if (!userId) {
+      return res.status(400).json({ message: "userId is required" });
+    }
+    const deleted = await Task.findOneAndDelete({
+      _id: req.params.id,
+      userId: String(userId),
+    });
+    if (!deleted) return res.status(404).json({ message: "Task not found" });
+    return res.status(200).json({ message: "Deleted" });
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
+  }
+});
