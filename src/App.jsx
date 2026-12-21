@@ -4,14 +4,12 @@ import Register from "./components/register";
 import "./App.css";
 
 function App() {
-  // Auth / View State
   const [authUser, setAuthUser] = useState(() => {
     const saved = localStorage.getItem("authUser");
     return saved ? JSON.parse(saved) : null;
   });
   const [authView, setAuthView] = useState("login"); // "login" | "register"
 
-  // To-Do State
   const [task, setTask] = useState("");
   const [priority, setPriority] = useState("Medium");
   const [category, setCategory] = useState("Study");
@@ -23,11 +21,12 @@ function App() {
   const [editId, setEditId] = useState(null);
   const [filter, setFilter] = useState("All");
 
-  // Permanent Dark Mode
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem("darkMode") === "true"
   );
-const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
+
+  const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const API_URL = `${API_BASE}/api/tasks`;
 
   useEffect(() => {
     localStorage.setItem("darkMode", String(darkMode));
@@ -42,14 +41,13 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
     dueDate: item.dueDate || "",
   });
 
-  // GET Tasks (only when logged in)
   useEffect(() => {
-    if (!authUser) return;
+    if (!authUser?.id) return;
 
     const fetchTasks = async () => {
       try {
         setLoading(true);
-        const response = await fetch(API_URL);
+        const response = await fetch(`${API_URL}?userId=${authUser.id}`);
         if (!response.ok) throw new Error("Failed to fetch tasks");
         const data = await response.json();
         setTasks(data.map(formatTask));
@@ -61,9 +59,9 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
     };
 
     fetchTasks();
-  }, [authUser]);
+  }, [authUser, API_URL]);
 
-  const handleLoginSuccess = (userData) => {
+  const handleAuthSuccess = (userData) => {
     setAuthUser(userData);
     localStorage.setItem("authUser", JSON.stringify(userData));
   };
@@ -74,26 +72,24 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
     setAuthView("login");
   };
 
-  // Show Login / Register screen before Dashboard
   if (!authUser) {
     if (authView === "register") {
       return (
         <Register
           onSwitchToLogin={() => setAuthView("login")}
-          onRegisterSuccess={handleLoginSuccess}
+          onRegisterSuccess={handleAuthSuccess}
         />
       );
     }
 
     return (
       <Login
-        onLoginSuccess={handleLoginSuccess}
+        onLoginSuccess={handleAuthSuccess}
         onSwitchToRegister={() => setAuthView("register")}
       />
     );
   }
 
-  // ADD / UPDATE TASK
   const addTask = async () => {
     if (!task.trim()) {
       alert("Please enter a task");
@@ -106,20 +102,22 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
       const existingTask = tasks.find((item) => item.id === editId);
       if (isEditing && !existingTask) throw new Error("Task not found");
 
-      const response = await fetch(
-        isEditing ? `${API_URL}/${editId}` : API_URL,
-        {
-          method: isEditing ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: task,
-            completed: isEditing ? existingTask.completed : false,
-            priority,
-            category,
-            dueDate,
-          }),
-        }
-      );
+      const url = isEditing
+        ? `${API_URL}/${editId}?userId=${authUser.id}`
+        : API_URL;
+
+      const response = await fetch(url, {
+        method: isEditing ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: authUser.id,
+          title: task,
+          completed: isEditing ? existingTask.completed : false,
+          priority,
+          category,
+          dueDate,
+        }),
+      });
 
       if (!response.ok) throw new Error("Failed to save task");
 
@@ -163,7 +161,9 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
     if (!window.confirm("Delete this task?")) return;
 
     try {
-      const response = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      const response = await fetch(`${API_URL}/${id}?userId=${authUser.id}`, {
+        method: "DELETE",
+      });
       if (!response.ok) throw new Error("Failed to delete task");
 
       setTasks((previous) => previous.filter((item) => item.id !== id));
@@ -180,17 +180,21 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
     if (!selectedTask) return;
 
     try {
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: selectedTask.text,
-          completed: !selectedTask.completed,
-          priority: selectedTask.priority,
-          category: selectedTask.category,
-          dueDate: selectedTask.dueDate,
-        }),
-      });
+      const response = await fetch(
+        `${API_URL}/${id}?userId=${authUser.id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: authUser.id,
+            title: selectedTask.text,
+            completed: !selectedTask.completed,
+            priority: selectedTask.priority,
+            category: selectedTask.category,
+            dueDate: selectedTask.dueDate,
+          }),
+        }
+      );
 
       if (!response.ok) throw new Error("Failed to update task");
 
@@ -210,7 +214,11 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
 
     try {
       const results = await Promise.all(
-        tasks.map((item) => fetch(`${API_URL}/${item.id}`, { method: "DELETE" }))
+        tasks.map((item) =>
+          fetch(`${API_URL}/${item.id}?userId=${authUser.id}`, {
+            method: "DELETE",
+          })
+        )
       );
       if (results.some((response) => !response.ok)) {
         throw new Error("Some tasks could not be deleted");
@@ -238,7 +246,9 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
   };
 
   const filteredTasks = tasks.filter((item) => {
-    const matchesSearch = item.text.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = item.text
+      .toLowerCase()
+      .includes(search.toLowerCase());
     const matchesFilter =
       filter === "All" ||
       (filter === "Active" && !item.completed) ||
@@ -273,7 +283,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
 
   return (
     <div className={`container ${darkMode ? "dark-mode" : ""}`}>
-      {/* HEADER */}
       <div className="header-section">
         <div>
           <h1>My To-Do List</h1>
@@ -296,7 +305,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         </div>
       </div>
 
-      {/* PRIORITY SUMMARY */}
       <div className="priority-summary">
         <div className="priority-card high-card">
           <h3>High Priority</h3>
@@ -312,7 +320,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         </div>
       </div>
 
-      {/* ANALYTICS DASHBOARD */}
       <h2 className="analytics-title">📊 Analytics Dashboard</h2>
 
       <div className="analytics-grid">
@@ -334,7 +341,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         </div>
       </div>
 
-      {/* PROGRESS */}
       <div className="progress-section">
         <h3>Overall Progress</h3>
         <div className="progress-bar">
@@ -346,13 +352,15 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         <p>{completionPercentage}% Completed</p>
       </div>
 
-      {/* DEADLINE SUMMARY */}
       <div className="deadline-summary">
-        <p>📅 Upcoming Tasks: <strong>{upcomingCount}</strong></p>
-        <p>⚠️ Overdue Tasks: <strong>{overdueCount}</strong></p>
+        <p>
+          📅 Upcoming Tasks: <strong>{upcomingCount}</strong>
+        </p>
+        <p>
+          ⚠️ Overdue Tasks: <strong>{overdueCount}</strong>
+        </p>
       </div>
 
-      {/* TASK INPUT */}
       <div className="input-box">
         <input
           type="text"
@@ -366,7 +374,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         </button>
       </div>
 
-      {/* PRIORITY */}
       <div className="priority-box">
         <label>Priority:</label>
         <select value={priority} onChange={(e) => setPriority(e.target.value)}>
@@ -376,7 +383,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         </select>
       </div>
 
-      {/* CATEGORY */}
       <div className="category-box">
         <label>Category:</label>
         <select value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -388,7 +394,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         </select>
       </div>
 
-      {/* DUE DATE */}
       <div className="date-box">
         <label>Due Date:</label>
         <input
@@ -398,7 +403,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         />
       </div>
 
-      {/* SEARCH */}
       <input
         className="search-input"
         type="text"
@@ -407,7 +411,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      {/* FILTER */}
       <div className="filter-buttons">
         {["All", "Active", "Completed"].map((f) => (
           <button
@@ -420,7 +423,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         ))}
       </div>
 
-      {/* CLEAR ALL */}
       <button
         className="clear-btn"
         onClick={clearAllTasks}
@@ -429,7 +431,6 @@ const API_URL = "https://to-do-list-backend-4x8x.onrender.com/api/tasks";
         Clear All Tasks
       </button>
 
-      {/* TASK LIST */}
       {loading ? (
         <p>Loading tasks...</p>
       ) : (
